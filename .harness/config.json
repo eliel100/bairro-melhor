@@ -34,7 +34,8 @@
     "modelo": true,
     "baia": true,
     "identidade": {
-      "origem": "https://github.com/eliel100/bairro-melhor-identidade"
+      "origem": "https://github.com/eliel100/bairro-melhor-identidade",
+      "versao": "v0.1.0"
     }
   },
   "fuso": "America/Sao_Paulo",
