@@ -13,6 +13,11 @@ Facilitar o registro georreferenciado de problemas urbanos (como iluminação p�
 - **Filtros e acompanhamento:** filtro por categoria, status e bairro, com painel de detalhes e atualização de status.
 - **Identidade visual centralizada:** tokens de cor (paleta azul) e tipografia consumidos de [bairro-melhor-identidade](https://github.com/eliel100/bairro-melhor-identidade) (`v0.1.0`).
 
+## Apresentação
+
+- **Vídeo da apresentação:** https://youtu.be/HGN551e2nyY
+- **Slides:** [docs/apresentacao.html](docs/apresentacao.html)
+
 ## Tecnologias
 
 - **Frontend:** React, TypeScript, Vite, Leaflet
