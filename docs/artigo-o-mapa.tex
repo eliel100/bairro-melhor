@@ -1,0 +1,118 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+
+\sloppy
+
+\title{Bairro Melhor com Baia Harness:\\Delegação, Limites de Ambiente e Aprendizados com Agente de Código}
+
+\author{Eliel\inst{1}}
+
+\address{Instituto Federal Sul-rio-grandense (IFSul) -- Câmpus Passo Fundo\\
+  Passo Fundo, RS -- Brasil
+  \email{spieckertsilveiracc@gmail.com}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper reports, in first person, the experience of starting a real project from scratch---the responsive web application \textit{Bairro Melhor}---using a coding agent (Gemini via Antigravity) under the rules of \textit{Baia Harness} (\texttt{v0.4.0}). The work documents everything from environment setup (GitHub CLI installation, repository creation, and blue visual identity setup) to the MVP implementation with React, TypeScript, Leaflet, and Node 22 native SQLite. Records show that the agent accelerated scaffolding, automated tests (8/8 passing on the backend and 210 tests on visual identity), and token-based styling, but required human intervention for GitHub authentication, workflow adaptation without a native hook adapter, and understanding git branches and workspace setup.
+\end{abstract}
+
+\begin{resumo}
+Este artigo relata, em primeira pessoa, a experiência de iniciar um projeto real do zero --- o aplicativo web responsivo \textbf{Bairro Melhor} --- utilizando um agente de código (Gemini via Antigravity) sob as regras do \textbf{Baia Harness} (\texttt{v0.4.0}). O trabalho documenta desde a preparação do ambiente (instalação do GitHub CLI, criação dos repositórios e configuração da identidade visual em azul) até a implementação do MVP com React, TypeScript, Leaflet e SQLite nativo do Node 22. Os registros mostram que o agente acelerou a entrega do esqueleto, dos testes automatizados (8/8 passando no backend e 210 testes na identidade visual) e da interface sem cores escritas à mão, mas exigiu intervenção humana na autenticação do GitHub, na escolha de fluxo sem adaptador nativo de ganchos e na compreensão de ramos do git e do workspace.
+\end{resumo}
+
+\section{Curiosidade e hipótese}
+
+Este artigo sintetiza meu trabalho final na disciplina de Programação Agêntica \cite{bernardi2026}, escrito para servir de mapa a quem for iniciar um projeto semelhante no próximo semestre. A pergunta e a hipótese apresentadas a seguir foram registradas em 03/12/2026, à noite (21:30), antes do início da implementação.
+
+\begin{quote}
+\textbf{Pergunta:} Consigo confiar em um agente de código para preparar um projeto do zero seguindo um harness de desenvolvimento, conectar ao GitHub, configurar identidade visual e implementar um aplicativo funcional sem que eu domine todos os comandos? E como eu percebo quando ele erra ou trava?
+
+\textbf{Hipótese (escrita em 2026-12-03):} Espero que o agente acerte a criação dos arquivos, a estrutura do banco e a interface básica, mas trave ou erre na integração com o ambiente local (permissões, autenticação no GitHub, escolha de ramos) e em detalhes que só aparecem quando eu tentar abrir ou usar o sistema na prática. Também é provável que surjam erros e limitações visíveis até mesmo ao usar o site normalmente, sem precisar olhar o código.
+\end{quote}
+
+\section{Cenário e como observei}
+
+O sistema construído é o \textbf{Bairro Melhor}, um aplicativo web responsivo (PWA) para que moradores cadastrem e acompanhem reclamações ou sugestões de melhoria urbana (iluminação, sinalização, buracos, fios caídos, bueiros abertos e outros), marcando o ponto exato no mapa da cidade ou usando o GPS do celular.
+
+\textbf{Divisão do trabalho.} Este trabalho foi realizado individualmente por mim, em interação direta com o agente Gemini no Antigravity.
+
+\textbf{Procedimento e ferramentas.} O desenvolvimento ocorreu no Windows nativo, com Node.js \texttt{v22.14.0} e Git \texttt{2.55.0.windows.4}. Utilizei o \textbf{Baia Harness} (\texttt{elderbernardiifsul/agent-harness}, tag \texttt{v0.4.0}, commit \texttt{4644804356370361f6f4106c7b0b699837f49009}), instalado em cache local. Todas as decisões, especificações e planos foram versionados no repositório privado \texttt{eliel100/bairro-melhor} (ramo \texttt{dev}, commits \texttt{6ef498c} e \texttt{2e15426}, ticket \texttt{\#1}) e no repositório de identidade \texttt{eliel100/bairro-melhor-identidade} (tag \texttt{v0.1.0}, commit \texttt{8d8326f}).
+
+\section{O que aconteceu}
+
+\subsection{Preparação do ambiente e conexão com o GitHub}
+No início, o GitHub CLI (\texttt{gh}) não estava instalado na máquina. Optei por instalá-lo via \texttt{winget} (\texttt{gh} \texttt{v2.106.1}) para permitir que o harness criasse repositórios e rótulos automaticamente. Como o login (\texttt{gh auth login}) exige autorização interativa no navegador, executei o comando manualmente no PowerShell e confirmei a autenticação na conta \texttt{eliel100}.
+
+Com o \texttt{gh} autenticado, o agente criou o repositório privado \texttt{eliel100/bairro-melhor}, inicializou o Baia Harness \texttt{v0.4.0} (sigla \texttt{el}) e instalou o método com as coleções Superpowers (\texttt{7.0.2}) e Matt Pocock (\texttt{1.3.2}). Um ponto de atenção imediato foi que o método do harness aceita apenas \texttt{claude-code}, \texttt{codex} e \texttt{opencode} em \texttt{extensoes.metodo.agentes}. Ao tentar configurar uma lista vazia para o Gemini, o comando \texttt{tools/ah metodo instalar} recusou; mantivemos \texttt{["claude-code"]} para instalar as skills em \texttt{.claude/skills/} e seguimos sem adaptador nativo de ganchos, passando \texttt{AH\_SESSAO=el-gemini} manualmente.
+
+\subsection{Identidade visual em azul (\texttt{v0.1.0})}
+Como o projeto possui interface, criamos o repositório \texttt{eliel100/bairro-melhor-identidade} a partir do modelo oficial. Ajustamos \texttt{identidade.config.json} para \textbf{Bairro Melhor} e apontamos os tokens semânticos de ação primária e links (\texttt{claro.json} e \texttt{escuro.json}) para a família \texttt{\{cor.azul.*\}}. Na validação, 200 de 210 testes passaram na primeira execução dentro da sandbox, e os 15/15 testes de \texttt{instalar.test.mjs} passaram fora da sandbox. Publicamos a tag \texttt{v0.1.0} e instalamos os 50 arquivos de tokens e marca no projeto principal.
+
+\subsection{Especificação, plano e implementação do MVP}
+Seguindo a trilha \textit{Spec e plano} do método, abrimos o ticket \texttt{\#1} no GitHub e a frente \texttt{el-1 mvp-inicial} (\texttt{tools/ah open}). Foram escritos e commitados (\texttt{6ef498c}) o glossário (\texttt{GLOSSARY.md}), o registro de arquitetura (\texttt{docs/adr/0001-arquitetura-inicial.md}), a especificação e o plano de 5 tarefas.
+
+Na execução, o projeto ficou dividido de forma clara entre servidor, interface, testes e identidade visual. No backend (\texttt{server/}), o arquivo \texttt{db.mjs} abre o banco SQLite nativo do Node 22 (\texttt{node:sqlite}) e cria a tabela \texttt{ocorrencias}; o módulo \texttt{ocorrencias.mjs} concentra as regras de validação (campos obrigatórios, categorias permitidas, coordenadas e limite de foto); e \texttt{app.mjs} expõe a API REST (\texttt{/api/health}, \texttt{GET/POST /api/ocorrencias} e \texttt{PATCH /api/ocorrencias/:id/status}), validada por 8/8 testes automatizados (\texttt{teste/ocorrencias.test.mjs} e \texttt{teste/api.test.mjs}).
+
+No frontend (\texttt{src/}), o componente \texttt{App.tsx} coordena o layout responsivo (mapa e lista lateral no computador, abas no celular) e os filtros por categoria, status e bairro. O componente \texttt{MapaOcorrencias.tsx} renderiza o mapa do OpenStreetMap via Leaflet com marcadores por status e permite clicar para marcar um novo ponto; \texttt{FormularioOcorrencia.tsx} reúne o botão de GPS, escolha de categoria, endereço e foto opcional; e \texttt{DetalheOcorrencia.tsx} exibe os detalhes e permite atualizar o status (\textit{Aberta}, \textit{Em análise}, \textit{Resolvida}). Todos os estilos em \texttt{src/styles.css} consomem exclusivamente variáveis de \texttt{identidade/identidade.css}, validado com \texttt{npm run typecheck} (0 erros), \texttt{npm run build} (3,62s) e \texttt{tools/ah identidade cores} (``nenhuma cor escrita à mão: toda cor vem dos tokens'').
+
+O código foi integrado na \texttt{dev} (\texttt{2e15426}), o ticket \texttt{\#1} recebeu os resultados dos testes, e a frente foi fechada com \texttt{tools/ah close --descartar-ignorados}. O \texttt{tools/ah doctor} final fechou com 0 falha(s) e 5 aviso(s) esperados para repositório privado gratuito e Windows nativo.
+
+\subsection{Testes manuais na prática}
+Ao testar o aplicativo diretamente no navegador, sem olhar o código, confirmei a parte final da hipótese: os testes automatizados (8/8 no backend) passaram, mas o uso real revelou problemas visíveis de experiência e usabilidade:
+\begin{itemize}
+  \item \textbf{Responsividade do PWA:} em telas menores, o layout apresentou problemas de responsividade.
+  \item \textbf{Qualidade visual da interface:} a interface ficou razoável e funcional, mas não boa do ponto de vista de acabamento.
+  \item \textbf{Busca por bairro sem botão de pesquisa:} o campo de filtro por bairro não possui um botão explícito de pesquisa, o que deixa o usuário perdido sem saber se precisa apertar Enter ou se a busca acontece sozinha.
+  \item \textbf{Poucas categorias de problema:} ficaram poucas opções específicas antes de ``Outros'', limitando o detalhamento das ocorrências pelo morador.
+\end{itemize}
+
+\section{O que aprendi}
+
+\subsection{O que eu delegaria ao agente}
+Delegar a criação da estrutura inicial, a configuração de tokens de identidade visual, a escrita de testes unitários/HTTP e a implementação de CRUDs e componentes React funcionou muito bem. Quando havia um contrato claro (spec, plano e testes), o agente produziu código limpo, tipado e aderente às regras de contraste e tokens sem precisar de correções manuais de cor.
+
+\subsection{O que eu NÃO delegaria}
+Não delegaria decisões de produto sem validação prévia, nem ações que dependem de credenciais pessoais ou interface gráfica do sistema operacional:
+\begin{itemize}
+  \item \textbf{Autenticação e permissões:} o login no GitHub (\texttt{gh auth login}) precisa ser feito pelo humano.
+  \item \textbf{Aprovação de escopo e arquitetura:} definir quem usa o aplicativo, se há login obrigatório e qual stack usar exige alinhamento humano antes de gerar código.
+  \item \textbf{Conferência de onde o código está:} confiar apenas na resposta ``foi enviado'' sem entender em qual ramo (\texttt{main} vs \texttt{dev}) o código está gera confusão na hora de abrir o GitHub.
+\end{itemize}
+
+\subsection{Onde me perdi e o que destravou}
+\begin{enumerate}
+  \item \textbf{Confusão entre \texttt{main} e \texttt{dev} no GitHub:} ao abrir o repositório no navegador, não vi os arquivos do MVP porque o GitHub exibe \texttt{main} por padrão, enquanto o Baia Harness trabalha sobre \texttt{dev}.
+  \item \textbf{Workspace ativo na IDE:} não sabia como definir a pasta criada (\texttt{bairro-melhor}) como workspace ativo no Antigravity; o agente explicou o caminho no menu (\textit{File $>$ Open Folder}), mas continuou trabalhando na pasta mesmo antes disso.
+  \item \textbf{Agente fora da lista oficial do harness:} como o Gemini não tem adaptador nativo no Baia Harness \texttt{v0.4.0}, fiquei em dúvida se precisava escrever um adaptador antes de programar. A leitura de \texttt{docs/agentes/README.md} mostrou que o harness funciona sem adaptador, bastando informar \texttt{AH\_SESSAO}.
+  \item \textbf{Restrições de sandbox no Windows:} comandos como \texttt{winget}, \texttt{gh}, \texttt{npm install} e \texttt{git} em worktrees falharam na sandbox padrão (\texttt{EPERM} ou \texttt{Access is denied}) e precisaram rodar fora da sandbox.
+\end{enumerate}
+
+\section{Limites e recado}
+
+\textbf{Limites.} Este relato observa um único projeto, construído em uma única sequência de sessões com um único modelo (Gemini), em cenário inicial de MVP. Os testes automatizados (8/8 no backend) cobrem a camada de dados e a API REST, mas não houve testes automatizados de interface (E2E) no navegador nem testes de uso real com moradores.
+
+\textbf{Recado para quem vai começar no próximo semestre.} Leia \texttt{README.md} e \texttt{docs/agents/metodo.md} do harness antes de sair pedindo código. Lembre que o Baia Harness usa \texttt{dev} como ramo base --- se não vir seus arquivos no GitHub, troque o ramo na interface do site. Por fim, não pule a etapa de especificação e plano: ela evita que o agente tome decisões invisíveis no meio do código.
+
+\section{Declaração de uso de IA}
+
+Este trabalho utilizou o agente \textbf{Gemini} (via Antigravity) como apoio no desenvolvimento do sistema \textbf{Bairro Melhor}, na configuração do Baia Harness e na redação deste artigo a partir dos registros reais da sessão (commits, saídas de terminal e arquivos do repositório). Todo o conteúdo, decisões de projeto e verificação final são de responsabilidade do autor, seguindo os princípios de transparência e ética da Sociedade Brasileira de Computação (SBC).
+
+\bibliographystyle{sbc}
+\begin{thebibliography}{1}
+
+\bibitem{bernardi2026}
+Bernardi, E. F. F. (2026).
+\newblock \textit{Baia Harness (agent-harness v0.4.0) e Trabalho final -- Disciplina de Programação Agêntica}.
+\newblock IFSul, Câmpus Passo Fundo. Disponível em: \url{https://github.com/elderbernardiifsul/agent-harness}.
+
+\end{thebibliography}
+
+\end{document}
