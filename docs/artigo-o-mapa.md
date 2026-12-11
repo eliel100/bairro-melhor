@@ -8,7 +8,7 @@
 
 ## Resumo
 
-Este artigo relata, em primeira pessoa, a experiência de iniciar um projeto real do zero — o aplicativo web responsivo **Bairro Melhor** — utilizando um agente de código (Gemini via Antigravity) sob as regras do **Baia Harness (`v0.4.0`)** [Bernardi 2026]. O trabalho documenta desde a preparação do ambiente (instalação do GitHub CLI, criação dos repositórios e configuração da identidade visual em azul) até a implementação do MVP com React, TypeScript, Leaflet e SQLite nativo do Node 22. Os registros mostram que o agente acelerou a entrega do esqueleto, dos testes automatizados (`8/8` passando no backend e `210` testes na identidade visual) e da interface sem cores escritas à mão, mas exigiu intervenção humana na autenticação do GitHub, na escolha de fluxo quando o agente não possuía adaptador nativo de ganchos e na compreensão de comandos do git e do workspace.
+Este artigo relata a experiência de iniciar um projeto real do zero — o aplicativo web responsivo **Bairro Melhor** — utilizando um agente de código (Gemini via Antigravity) sob as regras do **Baia Harness (`v0.4.0`)** [Bernardi 2026]. O trabalho documenta desde a preparação do ambiente (instalação do GitHub CLI, criação dos repositórios e configuração da identidade visual em azul) até a implementação do MVP com React, TypeScript, Leaflet e SQLite nativo do Node 22. Os registros mostram que o agente acelerou a entrega do esqueleto, dos testes automatizados (`8/8` passando no backend e `210` testes na identidade visual) e da interface sem cores escritas à mão, mas exigiu intervenção humana na autenticação do GitHub, na escolha de fluxo quando o agente não possuía adaptador nativo de ganchos e na compreensão de comandos do git e do workspace.
 
 ---
 
@@ -63,8 +63,6 @@ Ao testar o aplicativo diretamente no navegador, sem olhar o código, confirmei 
 ---
 
 ## 4. O que aprendi
-
-*(Esta é a seção mais longa do artigo, conforme pedido no roteiro.)*
 
 ### 4.1. O que eu delegaria ao agente
 Delegar a criação da estrutura inicial, a configuração de tokens de identidade visual, a escrita de testes unitários/HTTP e a implementação de CRUDs e componentes React funcionou muito bem. Quando havia um contrato claro (spec + plano + testes), o agente produziu código limpo, tipado e aderente às regras de contraste e tokens sem precisar de correções manuais de cor.

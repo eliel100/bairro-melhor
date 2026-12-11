@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apresentação — Bairro Melhor com Baia Harness</title>
+  <style>
+    :root {
+      --azul-escuro: #0f3555;
+      --azul-primario: #144975;
+      --azul-claro: #edf3f9;
+      --azul-borda: #86b1d5;
+      --texto: #1a1d1b;
+      --texto-sec: #555c58;
+      --fundo: #f7f8f7;
+      --branco: #ffffff;
+      --verde: #1f682b;
+      --verde-fundo: #eef7f0;
+      --vermelho: #871114;
+      --vermelho-fundo: #fbeded;
+      --amarelo-fundo: #fcf7eb;
+      --amarelo-texto: #684a00;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--azul-escuro);
+      color: var(--texto);
+      overflow: hidden;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide {
+      display: none;
+      width: min(1100px, 94vw);
+      height: min(680px, 88vh);
+      background: var(--branco);
+      border-radius: 16px;
+      padding: 44px 56px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .slide.ativo { display: flex; }
+
+    .slide.capa, .slide.fim {
+      background: linear-gradient(135deg, var(--azul-escuro) 0%, var(--azul-primario) 100%);
+      color: var(--branco);
+      justify-content: center;
+      text-align: left;
+    }
+
+    .slide.capa .tag, .slide.fim .tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      width: fit-content;
+    }
+
+    .slide.capa h1, .slide.fim h1 {
+      font-size: 2.6rem;
+      line-height: 1.15;
+      margin: 0 0 16px 0;
+    }
+
+    .slide.capa p, .slide.fim p {
+      font-size: 1.2rem;
+      opacity: 0.92;
+      margin: 6px 0;
+    }
+
+    .cabecalho-slide {
+      border-bottom: 2px solid var(--azul-claro);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .cabecalho-slide h2 {
+      margin: 0;
+      font-size: 1.75rem;
+      color: var(--azul-primario);
+    }
+
+    .num-slide {
+      font-size: 0.9rem;
+      color: var(--texto-sec);
+      font-weight: 600;
+    }
+
+    .conteudo {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 1.08rem;
+      line-height: 1.5;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--fundo);
+      border: 1px solid #dde1df;
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .card.azul {
+      background: var(--azul-claro);
+      border-color: var(--azul-borda);
+    }
+
+    .card.verde {
+      background: var(--verde-fundo);
+      border-color: #8fcb98;
+    }
+
+    .card.vermelho {
+      background: var(--vermelho-fundo);
+      border-color: #eeb1b3;
+    }
+
+    .card.amarelo {
+      background: var(--amarelo-fundo);
+      border-color: #eac875;
+    }
+
+    .card h3 {
+      margin: 0 0 10px 0;
+      font-size: 1.12rem;
+      color: var(--azul-primario);
+    }
+
+    .card.verde h3 { color: var(--verde); }
+    .card.vermelho h3 { color: var(--vermelho); }
+    .card.amarelo h3 { color: var(--amarelo-texto); }
+
+    ul, ol { margin: 0; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+
+    code {
+      background: var(--azul-claro);
+      color: var(--azul-escuro);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.95em;
+    }
+
+    .rodape {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid #eef0ef;
+      font-size: 0.85rem;
+      color: var(--texto-sec);
+    }
+
+    .controles {
+      position: fixed;
+      bottom: 16px;
+      right: 24px;
+      display: flex;
+      gap: 10px;
+      z-index: 100;
+    }
+
+    .controles button {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--azul-escuro);
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .controles button:hover { background: var(--branco); }
+  </style>
+</head>
+<body>
+  <div class="deck">
+
+    <!-- CAPA -->
+    <section class="slide capa ativo">
+      <span class="tag">Programação Agêntica • IFSul Passo Fundo • 2026</span>
+      <h1>Bairro Melhor com Baia Harness</h1>
+      <p>Delegação, limites de ambiente e aprendizados com um agente de código</p>
+      <p style="margin-top: 28px; font-size: 1rem; opacity: 0.85;">
+        Autor: <strong>Eliel</strong> (<code>eliel100</code>) • Agente: Gemini (Antigravity)
+      </p>
+    </section>
+
+    <!-- SLIDE 1 -->
+    <section class="slide">
+      <div class="cabecalho-slide">
+        <h2>1. Curiosidade e Hipótese (03/12/2026)</h2>
+        <span class="num-slide">1 / 11</span>
+      </div>
+      <div class="conteudo">
+        <div class="card azul">
+          <h3>Pergunta de pesquisa</h3>
+          <p>Consigo confiar em um agente de código para preparar um projeto do zero seguindo um harness de desenvolvimento, conectar ao GitHub, configurar identidade visual e implementar um aplicativo funcional sem que eu domine todos os comandos? E como eu percebo quando ele erra ou trava?</p>
+        </div>
+        <div class="card">
+          <h3>Hipótese (escrita em 03/12/2026, à noite)</h3>
+          <p>Espero que o agente acerte a criação dos arquivos, a estrutura do banco e a interface básica, mas trave ou erre na integração com o ambiente local (permissões, autenticação no GitHub, escolha de ramos) e em detalhes que só aparecem quando eu tentar abrir ou usar o sistema na prática. Também é provável que surjam erros e limitações visíveis até mesmo ao usar o site normalmente, sem precisar olhar o código.</p>
+        </div>
+      </div>
+      <div class="rodape"><span>Bairro Melhor • Trabalho Final</span><span>Seção 1 do Artigo</span></div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide">
+      <div class="cabecalho-slide">
+        <h2>2. O Problema e o Cenário: Bairro Melhor</h2>
+        <span class="num-slide">2 / 11</span>
+      </div>
+      <div class="conteudo">
+        <p>Construí um aplicativo web responsivo (PWA) para moradores cadastrarem e acompanharem melhorias urbanas em pontos da cidade.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>O que o morador registra</h3>
+            <ul>
+              <li>Iluminação pública</li>
+              <li>Sinalização</li>
+              <li>Buracos na via</li>
+              <li>Fios caídos</li>
+              <li>Bueiros abertos e Outros</li>
+            </ul>
+          </div>
+          <div class="card azul">
+            <h3>Como funciona</h3>
+            <ul>
+              <li>Marca o ponto exato no mapa (OpenStreetMap/Leaflet) ou via GPS</li>
+              <li>Adiciona endereço, bairro, descrição e foto opcional</li>
+              <li>Acompanha o status: <em>Aberta</em>, <em>Em análise</em> ou <em>Resolvida</em></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="rodape"><span>Trabalho individual com Gemini (Antigravity)</span><span>Seção 2 do Artigo</span></div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide">
+      <div class="cabecalho-slide">
+        <h2>3. Preparação do Ambiente e GitHub</h2>
+        <span class="num-slide">3 / 11</span>
+      </div>
+      <div class="conteudo">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Passo a passo inicial</h3>
+            <ul>
+              <li>Ambiente: Windows nativo, Node <code>v22.14.0</code>, Git <code>2.55.0</code></li>
+              <li>Instalação do GitHub CLI (<code>gh v2.106.1</code>) via <code>winget</code></li>
+              <li>Login interativo no navegador feito manualmente (<code>gh auth login</code>)</li>
+              <li>Criação do repositório privado <code>eliel100/bairro-melhor</code></li>
+            </ul>
+          </div>
+          <div class="card azul">
+            <h3>Baia Harness (<code>v0.4.0</code>)</h3>
+            <ul>
+              <li>Cache local em <code>.cache/agent-harness/v0.4.0</code></li>
+              <li>Inicialização com <code>ah init</code> na base <code>dev</code> (sigla <code>el</code>)</li>
+              <li>Instalação do método: Superpowers (<code>7.0.2</code>) e Matt Pocock (<code>1.3.2</code>)</li>
+              <li>Ramos criados: <code>main</code>, <code>dev</code> e <code>stage</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="rodape"><span>Registro: 04/12 a 10/12/2026</span><span>Seção 3.1 do Artigo</span></div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide">
+      <div class="cabecalho-slide">
+        <h2>4. O Desafio do Agente (Gemini vs. Harness)</h2>
+        <span class="num-slide">4 / 11</span>
+      </div>
+      <div class="conteudo">
+        <div class="card amarelo">
+          <h3>Atrito encontrado logo na instalação</h3>
+          <p>O Baia Harness aceita apenas <code>claude-code</code>, <code>codex</code> e <code>opencode</code> em <code>extensoes.metodo.agentes</code>. Ao tentar deixar a lista vazia para o Gemini, o comando <code>tools/ah metodo instalar</code> recusou.</p>
+        </div>
+        <div class="card">
+          <h3>Como resolvemos</h3>
+          <ul>
+            <li>Mantivemos <code>["claude-code"]</code> na configuração para instalar as skills em <code>.claude/skills/</code>.</li>
+            <li>Lemos <code>docs/agentes/README.md</code> e confirmamos que não era necessário escrever um adaptador antes de programar.</li>
+            <li>Seguimos usando os comandos do harness normalmente informando <code>AH_SESSAO=el-gemini</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="rodape"><span>Adaptação pragmática sem travar o projeto</span><span>Seção 3.1 do Artigo</span></div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide">
+      <div class="cabecalho-slide">
+        <h2>5. Identidade Visual Separada (<code>v0.1.0</code>)</h2>
+        <span class="num-slide">5 / 11</span>
+      </div>
+      <div class="conteudo">
+        <div class="grid-2">
+          <div class="card azul">
+            <h3>Repositório próprio</h3>
+            <ul>
+              <li>Criado <code>eliel100/bairro-melhor-identidade</code> a partir do modelo oficial</li>
+              <li>Configurado para <strong>Bairro Melhor</strong> em tons de azul (<code>&#123;cor.azul.*&#125;</code>)</li>
+              <li>Publicada a tag <code>v0.1.0</code> (commit <code>8d8326f</code>)</li>
+              <li>50 arquivos instalados no projeto principal</li>
+            </ul>
+          </div>
+          <div class="card verde">
+            <h3>Validação rigorosa</h3>
+            <ul>
+              <li><code>210</code> testes no repositório de identidade (200 na sandbox + 15/15 de <code>instalar.test.mjs</code> fora da sandbox)</li>
+              <li>Verificação de contraste WCAG nos temas claro e escuro</li>
+              <li><code>tools/ah identidade cores</code>: <em>"nenhuma cor escrita à mão: toda cor vem dos tokens"</em></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="rodape"><span>Identidade centralizada antes das telas</span><span>Seção 3.2 do Artigo</span></div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide">
+      <div class="cabecalho-slide">
+        <h2>6. Método de Trabalho: Spec e Plano</h2>
+        <span class="num-slide">6 / 11</span>
+      </div>
+      <div class="conteudo">
+        <p>Antes de escrever código, seguimos a trilha <strong>Spec e plano</strong> do método:</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Abertura da frente</h3>
+            <ul>
+              <li>Ticket <code>#1</code> criado no GitHub</li>
+              <li>Frente <code>el-1 mvp-inicial</code> aberta com <code>tools/ah open</code></li>
+              <li>Trabalho isolado em worktree dedicado</li>
+            </ul>
+          </div>
+          <div class="card azul">
+            <h3>Artefatos versionados (commit <code>6ef498c</code>)</h3>
+            <ul>
+              <li><code>GLOSSARY.md</code> (domínio: Ocorrência, Categoria, Status)</li>
+              <li><code>docs/adr/0001-arquitetura-inicial.md</code></li>
+              <li>Spec do MVP e Plano em 5 tarefas</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="rodape"><span>Documentação antes da implementação</span><span>Seção 3.3 do Artigo</span></div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide">
+      <div class="cabecalho-slide">
+        <h2>7. Por Dentro do Código</h2>
+        <span class="num-slide">7 / 11</span>
+      </div>
+      <div class="conteudo">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Backend (<code>server/</code>)</h3>
+            <ul>
+              <li><code>db.mjs</code>: abre SQLite nativo do Node 22 (<code>node:sqlite</code>)</li>
+              <li><code>ocorrencias.mjs</code>: valida campos, categorias, coordenadas e foto</li>
+              <li><code>app.mjs</code>: API REST (<code>/api/health</code>, <code>/api/ocorrencias</code>, <code>PATCH .../status</code>)</li>
+            </ul>
+          </div>
+          <div class="card azul">
+            <h3>Frontend (<code>src/</code>)</h3>
+            <ul>
+              <li><code>App.tsx</code>: layout responsivo, filtros e alternância mapa/lista</li>
+              <li><code>MapaOcorrencias.tsx</code>: OpenStreetMap via Leaflet</li>
+              <li><code>FormularioOcorrencia.tsx</code>: GPS, clique no mapa e foto</li>
+              <li><code>DetalheOcorrencia.tsx</code>: visualização e troca de status</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="rodape"><span>Commit <code>2e15426</code> na <code>dev</code></span><span>Seção 3.3 do Artigo</span></div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide">
+      <div class="cabecalho-slide">
+        <h2>8. Testes Automatizados vs. Uso Real</h2>
+        <span class="num-slide">8 / 11</span>
+      </div>
+      <div class="conteudo">
+        <div class="grid-2">
+          <div class="card verde">
+            <h3>O que passou no automático</h3>
+            <ul>
+              <li><code>npm test</code>: <strong>8/8</strong> testes (SQLite + API REST)</li>
+              <li><code>npm run typecheck</code>: <strong>0</strong> erros</li>
+              <li><code>npm run build</code>: Vite compilado em 3,62s</li>
+              <li><code>tools/ah doctor</code>: <strong>0 falhas</strong> (5 avisos esperados)</li>
+            </ul>
+          </div>
+          <div class="card vermelho">
+            <h3>O que encontrei testando na mão</h3>
+            <ul>
+              <li><strong>Responsividade do PWA:</strong> problemas em telas menores</li>
+              <li><strong>Interface:</strong> razoável, mas sem bom acabamento visual</li>
+              <li><strong>Busca por bairro:</strong> sem botão de pesquisa (usuário perdido)</li>
+              <li><strong>Categorias:</strong> poucas opções antes de "Outros"</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="rodape"><span>Confirmação da parte final da hipótese</span><span>Seção 3.4 do Artigo</span></div>
+    </section>
+
+    <!-- SLIDE 9 -->
+    <section class="slide">
+      <div class="cabecalho-slide">
+        <h2>9. O que Aprendi: Delegar vs. Não Delegar</h2>
+        <span class="num-slide">9 / 11</span>
+      </div>
+      <div class="conteudo">
+        <div class="grid-2">
+          <div class="card verde">
+            <h3>O que eu delegaria</h3>
+            <ul>
+              <li>Estrutura inicial de pastas e configuração</li>
+              <li>Tokens de identidade visual e CSS sem cores manuais</li>
+              <li>Testes unitários e de integração HTTP</li>
+              <li>CRUDs e componentes React a partir de uma spec clara</li>
+            </ul>
+          </div>
+          <div class="card vermelho">
+            <h3>O que eu NÃO delegaria</h3>
+            <ul>
+              <li>Autenticação pessoal no GitHub (<code>gh auth login</code>)</li>
+              <li>Decisões de produto e arquitetura sem alinhamento</li>
+              <li>Conferência cega de onde o código foi salvo (<code>main</code> vs <code>dev</code>)</li>
+              <li>Avaliação final de usabilidade sem testar no navegador</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="rodape"><span>Seção principal do artigo</span><span>Seções 4.1 e 4.2</span></div>
+    </section>
+
+    <!-- SLIDE 10 -->
+    <section class="slide">
+      <div class="cabecalho-slide">
+        <h2>10. Onde me Perdi e o que Destravou</h2>
+        <span class="num-slide">10 / 11</span>
+      </div>
+      <div class="conteudo">
+        <div class="card">
+          <ol>
+            <li><strong><code>main</code> vs <code>dev</code> no GitHub:</strong> não via os arquivos no site porque o GitHub abre <code>main</code> por padrão, enquanto o Baia Harness trabalha em <code>dev</code>.</li>
+            <li><strong>Workspace ativo na IDE:</strong> não sabia mudar a pasta no Antigravity (<em>File &gt; Open Folder</em>), mas o agente explicou e seguiu trabalhando.</li>
+            <li><strong>Agente fora da lista oficial:</strong> dúvida se precisava criar adaptador para o Gemini; o <code>docs/agentes/README.md</code> mostrou que não era bloqueio.</li>
+            <li><strong>Sandbox no Windows:</strong> comandos como <code>winget</code>, <code>gh</code>, <code>npm install</code> e <code>git</code> em worktree falharam na sandbox e precisaram rodar fora dela.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="rodape"><span>O mapa para evitar os mesmos tropeços</span><span>Seção 4.3 do Artigo</span></div>
+    </section>
+
+    <!-- SLIDE 11 -->
+    <section class="slide">
+      <div class="cabecalho-slide">
+        <h2>11. Limites, Recado e Uso de IA</h2>
+        <span class="num-slide">11 / 11</span>
+      </div>
+      <div class="conteudo">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Limites da evidência</h3>
+            <ul>
+              <li>Um único projeto, um único modelo (Gemini) e cenário inicial de MVP</li>
+              <li>Sem testes E2E automatizados no navegador</li>
+              <li>Sem testes de uso real com moradores</li>
+            </ul>
+          </div>
+          <div class="card azul">
+            <h3>Recado para o próximo semestre</h3>
+            <ul>
+              <li>Leia o <code>README</code> e <code>metodo.md</code> antes de pedir código</li>
+              <li>Lembre que o harness usa o ramo <code>dev</code></li>
+              <li>Não pule a etapa de <strong>spec e plano</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <p style="margin: 0;"><strong>Declaração de uso de IA (SBC):</strong> O agente Gemini (Antigravity) apoiou o desenvolvimento, a configuração do harness e a redação do artigo com base nos registros reais da sessão; toda a verificação e responsabilidade são do autor.</p>
+        </div>
+      </div>
+      <div class="rodape"><span>Transparência e rigor acadêmico</span><span>Seções 5 e 6 do Artigo</span></div>
+    </section>
+
+    <!-- AGRADECIMENTO -->
+    <section class="slide fim">
+      <span class="tag">Obrigado!</span>
+      <h1>Perguntas?</h1>
+      <p><strong>Projeto:</strong> <code>github.com/eliel100/bairro-melhor</code> (ramo <code>dev</code>)</p>
+      <p><strong>Identidade Visual:</strong> <code>github.com/eliel100/bairro-melhor-identidade</code> (<code>v0.1.0</code>)</p>
+      <p style="margin-top: 24px; font-size: 1rem; opacity: 0.85;">Eliel • IFSul Câmpus Passo Fundo • Programação Agêntica 2026</p>
+    </section>
+
+  </div>
+
+  <div class="controles">
+    <button type="button" onclick="mudarSlide(-1)">← Anterior</button>
+    <button type="button" onclick="mudarSlide(1)">Próximo →</button>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    let atual = 0;
+
+    function mostrarSlide(indice) {
+      slides[atual].classList.remove('ativo');
+      atual = (indice + slides.length) % slides.length;
+      slides[atual].classList.add('ativo');
+    }
+
+    function mudarSlide(delta) {
+      mostrarSlide(atual + delta);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') mudarSlide(1);
+      if (e.key === 'ArrowLeft') mudarSlide(-1);
+    });
+  </script>
+</body>
+</html>
